@@ -1,4 +1,4 @@
 - insert:
     - id: python-env-manager
-      name: '@local/dsh-python-env-manager'
+      name: '@zlun-yan/dsh-python-manager'
       config: {}

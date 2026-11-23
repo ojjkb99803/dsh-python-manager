@@ -1,9 +1,28 @@
 {
-  "name": "@local/dsh-python-env-manager",
+  "name": "@zlun-yan/dsh-python-manager",
   "version": "1.0.0",
-  "private": true,
   "description": "Bind Miniconda environments to DSH workspaces and skills, and manage environments and pip packages from the sidebar.",
   "type": "module",
+  "license": "MIT",
+  "author": "zlun-yan",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek",
+    "harness",
+    "python",
+    "conda",
+    "miniconda",
+    "environment"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zlun-yan/dsh-python-manager.git"
+  },
+  "homepage": "https://github.com/zlun-yan/dsh-python-manager#readme",
+  "bugs": {
+    "url": "https://github.com/zlun-yan/dsh-python-manager/issues"
+  },
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
@@ -18,7 +37,8 @@
     "locale/*.json",
     "docs",
     "icon.svg",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "dsh": {
     "bundle": {

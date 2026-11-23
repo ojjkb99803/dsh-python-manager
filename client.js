@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: '@local/dsh-python-env-manager',
+  id: '@zlun-yan/dsh-python-manager',
   factory(require) {
     const React = require('react')
     const { useEffect, useMemo, useRef, useState } = React

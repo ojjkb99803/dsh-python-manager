@@ -17,7 +17,7 @@
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-blue?style=flat-square" alt="Platform" />
   <img src="https://img.shields.io/badge/dependencies-none-brightgreen?style=flat-square" alt="Dependencies" />
   <img src="https://img.shields.io/badge/conda-Miniconda%20%7C%20Anaconda%20%7C%20Miniforge-44A8FE?style=flat-square" alt="Conda" />
-  <img src="https://img.shields.io/badge/bundle-%40local%2Fdsh--python--env--manager-lightgrey?style=flat-square" alt="Bundle" />
+  <img src="https://img.shields.io/badge/bundle-%40zlun--yan%2Fdsh--python--manager-lightgrey?style=flat-square" alt="Bundle" />
 </p>
 
 DeepSeek Harness 的所有工作区共用 `PATH` 上排第一个的 Python：要 pandas 的技能、钉死 NumPy 1.x 的工作区、还有来回猜该调哪个解释器的模型，全挤在同一个环境里，一条 `pip install` 装错地方是常事。DSH Python Manager 在侧栏加一页 **「Python 环境管理」**：给每个工作区和每个技能绑定自己的 Miniconda 环境，再在同一页面管理 conda 环境和 pip 包。**模型永远不用挑解释器——绑定跟着会话走。**
@@ -30,7 +30,7 @@ DeepSeek Harness 的所有工作区共用 `PATH` 上排第一个的 Python：要
 - **模型永远不挑解释器。** 两个宿主侧机制包办一切（[见下文](#绑定如何抵达-python)）：`PATH` 上的 `python` 和 `pip` 解析到绑定的环境，技能向 DSH 索要自带 Python 时拿到的也是绑定环境的解释器。当前技能从会话日志推导——最近一次成功的 `skill` 工具调用——绝不采信模型的自述。
 - **装包卸包必须人工确认。** 安装和卸载先弹出写明环境、包、版本和镜像源的对话框，只有携带短时效令牌的第二次请求才会执行 pip。绑定会话里手敲的 `pip install …` 同样会被工具审批门拦下，理由里写明同样的四项事实。
 - **不动你的任何文件。** 绑定存放在 `$DSH_HOME/python-env-manager/state.json`。不改技能文件、不改工作区文件、不改 harness 配置的一行字。卸载插件，所有会话立刻回到原样。
-- **零依赖、零构建。** 只用 Node 内置模块——没有安装脚本、没有打包器、没有编译步骤，整个插件就是一个本地目录。
+- **零依赖、零构建。** 只用 Node 内置模块——没有安装脚本、没有打包器、没有编译步骤，整个插件就是一个包。
 - **conda 自动发现。** `CONDA_EXE`、`CONDA_PREFIX`、`PATH` 和常见 Miniconda/Anaconda/Miniforge 安装位置全部检查一遍；实在找不到，插件配置里一行 `condaPath` 指过去就好。
 - **镜像源一键可选。** 安装表单的镜像源字段内置预设：PyPI 官方、清华大学、阿里云、中科大、腾讯云、华为云、豆瓣。
 
@@ -38,9 +38,11 @@ DeepSeek Harness 的所有工作区共用 `PATH` 上排第一个的 Python：要
 
 前提：带 Web 客户端的 DeepSeek Harness（页面挂在侧栏里），以及宿主机上装好的 Miniconda、Anaconda 或 Miniforge。
 
-**方式一，从插件页安装。** 打开 **插件** → **添加插件**，选择本目录。`@local/dsh-python-env-manager` 出现在已安装列表，侧栏多出一个带 Python 图标的 **「Python 环境管理」** 入口。
+**方式一，从市场安装。** 上架后，dsh 0.2.1 及以上可在 **插件 → 发现（Discover）** 里一键装好，装了 [dsh-market](https://github.com/dsh-market/dsh-market) 的也能在市场里搜到；npm 包名是 `@zlun-yan/dsh-python-manager`。
 
-**方式二，把安装交给你的 AI。** 把这句话发给它：
+**方式二，从插件页安装。** 打开 **插件** → **添加插件**，选择本目录。`@zlun-yan/dsh-python-manager` 出现在已安装列表，侧栏多出一个带 Python 图标的 **「Python 环境管理」** 入口。
+
+**方式三，把安装交给你的 AI。** 把这句话发给它：
 
 > 把 /path/to/dsh-python-manager 作为 DSH bundle 安装，然后打开「Python 环境管理」页面，告诉我列出了哪些环境。
 
@@ -75,15 +77,15 @@ DeepSeek Harness 的所有工作区共用 `PATH` 上排第一个的 Python：要
 
 新建环境只要一个名字加可选的 Python 版本——留空即最新版。环境建好即自动选中。
 
-![「创建环境」对话框：环境名与 Python 版本，取消与创建按钮](imgs/新建python环境.png)
+![「创建环境」对话框：环境名与 Python 版本，取消与创建按钮](imgs/new-environment.png)
 
 给工作区绑定环境，每行一个下拉框。底部「当前会话解析」逐个还原每个活跃会话——目录、活跃技能，以及它的 `python` 此刻指向哪里。
 
-![「工作区」标签：每个工作区一个环境下拉框，下方是当前会话解析](imgs/为工作区绑定python.png)
+![「工作区」标签：每个工作区一个环境下拉框，下方是当前会话解析](imgs/workspace-binding.png)
 
 给技能绑定环境同理。每行标明技能来源——`~/.dsh/skills`、`~/.agents/skills`、内置技能——附描述和当前绑定。
 
-![「技能」标签：技能行带来源、描述和各自的环境下拉框](imgs/为技能绑定python.png)
+![「技能」标签：技能行带来源、描述和各自的环境下拉框](imgs/skill-binding.png)
 
 ## 配置
 
@@ -91,7 +93,7 @@ bundle 行接受以下可选字段，在 **插件** 页本 bundle 的卡片里�
 
 ```yaml
 - id: python-env-manager
-  name: '@local/dsh-python-env-manager'
+  name: '@zlun-yan/dsh-python-manager'
   config:
     condaPath: D:\program\miniconda3\Scripts\conda.exe
     defaultIndexUrl: https://pypi.tuna.tsinghua.edu.cn/simple
