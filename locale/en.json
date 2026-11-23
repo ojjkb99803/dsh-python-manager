@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Python environments",
+    "description": "Bind Miniconda environments to workspaces and skills, manage conda environments, and install or remove pip packages with an explicit confirmation of environment, package, version, and index.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,4 @@
+- insert:
+    - id: python-env-manager
+      name: '@local/dsh-python-env-manager'
+      config: {}

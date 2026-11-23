@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Python 环境管理",
+    "description": "为工作区和技能绑定 Miniconda 环境，管理 conda 环境，并在确认环境、包、版本和镜像源后安装或卸载 pip 包。",
+    "detail": "docs/DETAIL.md"
+  }
+}
