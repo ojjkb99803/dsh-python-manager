@@ -310,13 +310,34 @@ export function apply(ctx, config = {}) {
     }
   }
 
+  function workspaceDirectory(workspace) {
+    // DSH <= 0.3 stored the directory on the workspace itself.
+    if (typeof workspace?.path === 'string' && workspace.path !== '') return workspace.path
+    // DSH >= 0.4: a workspace owns its default environment; the directory is
+    // the main directory of that environment.
+    const environments = ctx.workspaceRegistry?.environments
+    const environmentId = workspace?.defaultEnvironmentId
+    if (typeof environmentId === 'string' && environmentId !== ''
+      && typeof environments?.mainDirectory === 'function') {
+      try {
+        const directory = environments.mainDirectory(environmentId)
+        if (typeof directory === 'string' && directory !== '') return directory
+      } catch (error) {
+        log(`workspace directory failed for ${String(workspace?.id)}: ${errorMessage(error)}`)
+      }
+    }
+    return ''
+  }
+
   function listWorkspaces() {
     try {
-      return ctx.workspaceRegistry.list().map(workspace => ({
-        id: String(workspace.id),
-        title: workspace.title,
-        path: workspace.path,
-      }))
+      return ctx.workspaceRegistry.list()
+        .map(workspace => ({
+          id: String(workspace.id),
+          title: workspace.title,
+          path: workspaceDirectory(workspace),
+        }))
+        .filter(workspace => workspace.path !== '')
     } catch (error) {
       log(`workspace list failed: ${errorMessage(error)}`)
       return []
@@ -836,13 +857,25 @@ export function apply(ctx, config = {}) {
     kind: 'exact',
     path: API_PATH,
     handler: async (req, res) => {
+      const connection = ctx.connection
       let rejection
-      try {
-        rejection = ctx.connection?.requestRejection?.(req)
-      } catch {
+      if (typeof connection?.isTrustedRequest === 'function') {
+        // DSH 0.3.0-rc.2+ / 0.4: requestRejection is gone; the route admission
+        // layer already checked auth, so only repeat the request-source check.
+        try {
+          rejection = connection.isTrustedRequest(req) === true ? undefined : 403
+        } catch {
+          rejection = 403
+        }
+      } else if (typeof connection?.requestRejection === 'function') {
+        try {
+          rejection = connection.requestRejection(req)
+        } catch {
+          rejection = 403
+        }
+      } else {
         rejection = 403
       }
-      if (rejection === undefined && typeof ctx.connection?.requestRejection !== 'function') rejection = 403
       if (rejection !== undefined) {
         res.statusCode = rejection
         res.end()
